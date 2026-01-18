@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en"> 
+ <head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> 
+  <title>Stack Style India | Scratch &amp; Win</title> 
+  <link rel="stylesheet" href="style.css"> 
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script> 
+ <style type="text/css" id="dcoder_stylesheet">:root {
+    --primary: #FFD700;
+    --secondary: #FFA500;
+    --dark: #1a1a1a;
+    --bg: #f0f2f5;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Modern Purple Gradient */
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.main-wrapper {
+    text-align: center;
+    width: 100%;
+    padding: 20px;
+}
+
+.brand-name {
+    color: white;
+    font-size: 2.2rem;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+/* Luxury Gift Box */
+.gift-section {
+    width: 260px;
+    height: 260px;
+    margin: 0 auto;
+    background: white;
+    padding: 10px;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    animation: floating 3s ease-in-out infinite;
+}
+
+.gift-box-inner {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+@keyframes floating {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+.emoji { font-size: 5rem; margin-bottom: 10px; }
+.gift-box-inner p { margin: 0; font-weight: bold; font-size: 1.1rem; }
+.gift-box-inner span { font-size: 0.8rem; opacity: 0.9; }
+
+/* Scratch Card */
+.scratch-card {
+    display: none;
+    width: 320px;
+    height: 220px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    position: relative;
+    border: 8px solid white;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    overflow: hidden;
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    touch-action: none;
+}
+
+.prize-area {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    z-index: 1;
+}
+
+#prizeText { font-weight: 900; }
+
+/* Result Box */
+.status-box {
+    display: none;
+    background: white;
+    width: 300px;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.btn-whatsapp {
+    display: inline-block;
+    background-color: #25D366;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-top: 10px;
+    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+}</style></head> 
+ <body> 
+  <div class="main-wrapper"> 
+   <h1 class="brand-name">STACK STYLE INDIA</h1> 
+   <div class="gift-section" id="giftBox"> 
+    <div class="gift-box-inner"> 
+     <div class="emoji">
+      🎁
+     </div> 
+     <p>YOU HAVE 1 GIFT</p> <span>Tap to Unlock</span> 
+    </div> 
+   </div> 
+   <div class="scratch-card" id="scratchCard"> 
+    <div class="prize-area"> 
+     <div id="prizeText"></div> 
+    </div> 
+    <canvas id="scratchCanvas" width="320" height="220"></canvas> 
+   </div> 
+   <div class="status-box" id="statusMessage"></div> 
+  </div> 
+  <script src="script.js"></script> 
+ 
+<script type="text/javascript" id="dcoder_script">const giftBox = document.getElementById('giftBox');
+const scratchCard = document.getElementById('scratchCard');
+const canvas = document.getElementById('scratchCanvas');
+const ctx = canvas.getContext('2d', { willReadFrequently: true });
+const prizeText = document.getElementById('prizeText');
+const statusMessage = document.getElementById('statusMessage');
+
+let isDrawing = false;
+let isRevealed = false;
+let winType = 'loss';
+
+// --- YOUR WHATSAPP CONFIG ---
+const MY_NUMBER = "916378963909"; 
+
+function determineOutcome() {
+    const outcomes = [
+        { type: 'win', val: '₹2' },
+        { type: 'win', val: '₹5' },
+        { type: 'loss', val: 'Better Luck Next Time' },
+        { type: 'loss', val: 'Try Again Tomorrow' }
+    ];
+
+    const result = outcomes[Math.floor(Math.random() * outcomes.length)];
+    prizeText.textContent = result.val;
+    winType = result.type;
+
+    if (result.type === 'win') {
+        prizeText.style.fontSize = '4rem';
+        prizeText.style.color = '#27ae60';
+        
+        // Custom message for the redirect
+        const message = encodeURIComponent(`I won ${result.val} on Stack Style India! Here is my screenshot.`);
+        const whatsappUrl = `https://wa.me/${MY_NUMBER}?text=${message}`;
+
+        statusMessage.innerHTML = `
+            <h2 style="color:#27ae60; margin:0;">YOU WON! 🎉</h2>
+            <p style="margin:10px 0;">Take a screenshot and click below to claim.</p>
+            <a href="${whatsappUrl}" class="btn-whatsapp">Send Screenshot to Claim</a>
+        `;
+    } else {
+        prizeText.style.fontSize = '1.8rem';
+        prizeText.style.color = '#7f8c8d';
+        statusMessage.innerHTML = `<h3>Oops! Try again later.</h3>`;
+    }
+}
+
+// --- SCRATCH & PARTY PAPERS LOGIC ---
+function initCanvas() {
+    ctx.fillStyle = '#C0C0C0';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = 'bold 18px Arial';
+    ctx.fillStyle = '#8e8e8e';
+    ctx.textAlign = 'center';
+    ctx.fillText('SCRATCH HERE', canvas.width / 2, canvas.height / 2 + 7);
+}
+
+function scratch(e) {
+    if (!isDrawing || isRevealed) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+    const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = 45;
+    ctx.lineCap = 'round';
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    
+    checkProgress();
+}
+
+function checkProgress() {
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let cleared = 0;
+    for (let i = 0; i < imageData.data.length; i += 50) {
+        if (imageData.data[i + 3] === 0) cleared++;
+    }
+    if (cleared > (imageData.data.length / 100)) { 
+        revealPrize();
+    }
+}
+
+function revealPrize() {
+    isRevealed = true;
+    canvas.style.transition = 'opacity 0.6s ease';
+    canvas.style.opacity = '0';
+    setTimeout(() => {
+        canvas.style.display = 'none';
+        statusMessage.style.display = 'block';
+        
+        // TRIGGER PARTY PAPERS (Confetti)
+        if (winType === 'win') {
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#FFD700', '#25D366', '#ffffff']
+            });
+        }
+    }, 400);
+}
+
+// Event Listeners
+canvas.addEventListener('mousedown', (e) => { isDrawing = true; ctx.beginPath(); scratch(e); });
+canvas.addEventListener('mousemove', scratch);
+window.addEventListener('mouseup', () => isDrawing = false);
+canvas.addEventListener('touchstart', (e) => { isDrawing = true; ctx.beginPath(); scratch(e); });
+canvas.addEventListener('touchmove', scratch);
+window.addEventListener('touchend', () => isDrawing = false);
+
+giftBox.addEventListener('click', () => {
+    determineOutcome();
+    giftBox.style.display = 'none';
+    scratchCard.style.display = 'block';
+    initCanvas();
+});</script></body></html>
